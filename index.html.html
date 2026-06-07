@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediNutri - Thực Phẩm Dinh Dưỡng & Thiết Bị Y Tế</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0ea5e9; 
+            --secondary-color: #10b981; 
+            --dark-color: #0f172a;
+            --light-bg: #f8fafc;
+        }
+
+        body { 
+            background-color: var(--light-bg); 
+            font-family: 'Inter', sans-serif;
+            color: #334155;
+        }
+
+        * { transition: all 0.2s ease-in-out; }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .navbar-brand { color: var(--dark-color) !important; font-size: 1.5rem; }
+        .search-box {
+            position: relative;
+            max-width: 500px;
+            width: 100%;
+        }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .search-box input {
+            padding-left: 45px;
+            border-radius: 99px;
+            border: 1px solid #e2e8f0;
+            background-color: #f1f5f9;
+        }
+        .search-box input:focus {
+            background-color: #fff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+        }
+
+        /* Nút Giỏ Hàng */
+        .cart-btn-nav {
+            position: relative;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-color);
+        }
+        .cart-btn-nav:hover { background: #e2e8f0; }
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 7px;
+            border-radius: 50%;
+        }
+
+        /* Bộ lọc danh mục */
+        .filter-btn {
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            padding: 8px 20px;
+            border-radius: 99px;
+            font-weight: 500;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--dark-color);
+            color: white;
+            border-color: var(--dark-color);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+
+        /* Thẻ sản phẩm */
+        .product-card { 
+            border: none; 
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);
+        }
+        .product-card:hover { 
+            transform: translateY(-6px); 
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.02);
+        }
+        .img-container {
+            position: relative;
+            overflow: hidden;
+            height: 200px;
+            background: #f8fafc;
+        }
+        .product-img { 
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.06);
+        }
+        .badge-category { 
+            position: absolute; 
+            top: 15px; 
+            left: 15px; 
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+        .card-body { padding: 1.25rem; }
+        .product-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--dark-color);
+            height: 44px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .product-price {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .text-price-nutri { color: var(--secondary-color); }
+        .text-price-medi { color: var(--primary-color); }
+
+        .btn-add-cart {
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+        }
+        .btn-add-cart:hover {
+            background: var(--dark-color);
+            color: #fff;
+            border-color: var(--dark-color);
+        }
+
+        /* Phân trang */
+        .page-link { 
+            color: var(--dark-color); 
+            border: 1px solid #e2e8f0;
+            margin: 0 4px;
+            border-radius: 8px !important;
+            font-weight: 500;
+        }
+        .page-item.active .page-link { 
+            background-color: var(--dark-color); 
+            border-color: var(--dark-color); 
+            color: white;
+        }
+
+        /* Form & Modal */
+        .modal-content { border-radius: 20px; border: none; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .form-control { border-radius: 10px; padding: 10px 15px; border-color: #e2e8f0; }
+        .form-control:focus { border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15); }
+        
+        .hero-banner {
+            background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        /* Thông báo Toast */
+        .custom-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            z-index: 2000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-msg" class="custom-toast">
+        <i class="fa-solid fa-circle-check text-success me-2"></i> Đã thêm sản phẩm vào giỏ hàng!
+    </div>
+
+    <nav class="navbar navbar-expand-lg py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fa-solid fa-heart-pulse text-danger me-2"></i>Medi<span style="color: var(--secondary-color);">Nutri</span>
+            </a>
+            
+            <div class="search-box mx-auto my-2 my-lg-0">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input class="form-control" type="search" id="search-input" placeholder="Tìm kiếm thực phẩm, thiết bị y tế...">
+            </div>
+
+            <button class="cart-btn-nav" onclick="openCartModal()" title="Xem giỏ hàng">
+                <i class="fa-solid fa-shopping-bag fs-5"></i>
+                <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        
+        <div class="hero-banner">
+            <h1 class="fw-bold text-dark mb-2" style="font-size: 1.8rem;">Sức Khỏe Chủ Động Thăng Hoa</h1>
+            <p class="text-muted mb-0">Hệ thống phân phối 20 nhóm sản phẩm Y tế tiện ích và Dinh dưỡng lành mạnh cho mọi nhà.</p>
+        </div>
+
+        <div class="mb-4 d-flex justify-content-center gap-2 flex-wrap">
+            <button class="btn filter-btn active" data-filter="all">Tất cả sản phẩm</button>
+            <button class="btn filter-btn" data-filter="dinh-duong"><i class="fa-solid fa-seedling me-2 text-success"></i>Dinh dưỡng</button>
+            <button class="btn filter-btn" data-filter="y-te"><i class="fa-solid fa-stethoscope me-2 text-info"></i>Thiết bị y tế</button>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" id="product-grid">
+            </div>
+
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center" id="pagination">
+                </ul>
+        </nav>
+    </div>
+
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-bold text-dark"><i class="fa-solid fa-basket-shopping me-2 text-success"></i>Đơn Hàng Của Bạn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="if(submitted) {showPaymentStage();}"></iframe>
+                    
+                    <form action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSfD_YOUR_FORM_ID_HERE/formResponse" method="post" target="hidden_iframe" id="order-form">
+                        
+                        <div id="form-inputs-stage">
+                            <div class="bg-light p-3 rounded-4 mb-3" style="max-height: 180px; overflow-y: auto;">
+                                <div id="cart-items-list"></div>
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between fw-bold text-dark">
+                                    <span>Tổng số tiền thanh toán:</span>
+                                    <span id="cart-total-price" class="text-danger">0đ</span>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="entry.111111111" id="form-product-details">
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Họ và tên người nhận *</label>
+                                <input type="text" name="entry.222222222" class="form-control" required placeholder="Ví dụ: Nguyễn Văn A">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Số điện thoại liên hệ *</label>
+                                <input type="tel" name="entry.333333333" class="form-control" required placeholder="Ví dụ: 0901234567">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Địa chỉ giao hàng chi tiết *</label>
+                                <textarea name="entry.444444444" class="form-control" rows="2" required placeholder="Số nhà, tên đường, phường, tỉnh thành..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-dark w-100 fw-bold py-2.5 rounded-3">XÁC NHẬN ĐẶT HÀNG</button>
+                        </div>
+                    </form>
+
+                    <div id="payment-stage" class="text-center d-none py-3">
+                        <div class="mb-3">
+                            <i class="fa-solid fa-circle-check text-success display-4"></i>
+                        </div>
+                        <h5 class="fw-bold text-success mb-1">Đặt Hàng Thành Công!</h5>
+                        <p class="text-muted small mb-4">Đơn hàng của bạn đã được lưu lại trên Google Sheet.</p>
+                        
+                        <div class="card bg-light border-0 p-3 mx-auto mb-3" style="max-width: 280px;">
+                            <p class="small fw-bold text-secondary mb-2">QUÉT QR ĐỂ CHUYỂN KHOẢN</p>
+                            <img src="https://via.placeholder.com/240x240.png?text=QR+Code+Cua+Ban" alt="Mã QR Cố Định" class="img-fluid rounded-3 border">
+                        </div>
+                        
+                        <p class="text-muted text-start bg-warning-subtle p-2.5 rounded-3 small mb-0">
+                            <i class="fa-solid fa-circle-info text-warning me-1"></i> <strong>Lưu ý:</strong> Vui lòng chụp lại giao dịch sau khi quét mã thành công để làm bằng chứng xác thực.
+                        </p>
+                        <button type="button" class="btn btn-secondary w-100 rounded-3 mt-3" data-bs-dismiss="modal">Hoàn tất & Đóng</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ======= DANH SÁCH 20 SẢN PHẨM HOÀN CHỈNH (10 DINH DƯỠNG - 10 Y TẾ) =======
+        const products = [
+            // --- NHÓM THỰC PHẨM DINH DƯỠNG (10 sản phẩm) ---
+            { id: 1, name: "Yến Sào Khánh Hòa Thượng Hạng", category: "dinh-duong", price: 450000, img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=500&auto=format&fit=crop&q=80" },
+            { id: 2, name: "Sữa Hạt Óc Chó Macca Dinh Dưỡng", category: "dinh-duong", price: 280000, img: "https://images.unsplash.com/photo-1553456558-aff63285bdd1?w=500&auto=format&fit=crop&q=80" },
+            { id: 3, name: "Ngũ Cốc Ăn Kiêng Granola Siêu Hạt Organic", category: "dinh-duong", price: 150000, img: "https://images.unsplash.com/photo-1517881917430-e70dfb3610aa?w=500&auto=format&fit=crop&q=80" },
+            { id: 4, name: "Mật Ong Rừng Nguyên Chất Tự Nhiên 1L", category: "dinh-duong", price: 320000, img: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=500&auto=format&fit=crop&q=80" },
+            { id: 5, name: "Tảo Xoắn Khô Nhật Bản Spirulina", category: "dinh-duong", price: 550000, img: "https://images.unsplash.com/photo-1626014903708-412f71665a31?w=500&auto=format&fit=crop&q=80" },
+            { id: 6, name: "Hạt Chia Úc Nhập Khẩu Giàu Chất Xơ", category: "dinh-duong", price: 190000, img: "https://images.unsplash.com/photo-1604928141064-207cea6f571f?w=500&auto=format&fit=crop&q=80" },
+            { id: 7, name: "Nhụy Hoa Nghệ Tây Saffron Iran Cao Cấp", category: "dinh-duong", price: 350000, img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=500&auto=format&fit=crop&q=80" },
+            { id: 8, name: "Bột Tinh Chất Củ Nghệ Nano Curcumin", category: "dinh-duong", price: 420000, img: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=500&auto=format&fit=crop&q=80" },
+            { id: 9, name: "Trà Thảo Mộc Đông Trùng Hạ Thảo", category: "dinh-duong", price: 600000, img: "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?w=500&auto=format&fit=crop&q=80" },
+            { id: 10, name: "Hạt Điều Hạnh Nhân Sấy Khô Vị Tự Nhiên", category: "dinh-duong", price: 210000, img: "https://images.unsplash.com/photo-1508061461508-cb18c242f556?w=500&auto=format&fit=crop&q=80" },
+
+            // --- NHÓM THIẾT BỊ Y TẾ (10 sản phẩm) ---
+            { id: 11, name: "Máy Đo Huyết Áp Điện Tử Omron", category: "y-te", price: 1200000, img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=500&auto=format&fit=crop&q=80" },
+            { id: 12, name: "Nhiệt Kế Hồng Ngoại Đo Trán Chuẩn Xác", category: "y-te", price: 350000, img: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&auto=format&fit=crop&q=80" },
+            { id: 13, name: "Máy Đo Đường Huyết Cầm Tay Tiện Lợi", category: "y-te", price: 680000, img: "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=500&auto=format&fit=crop&q=80" },
+            { id: 14, name: "Khẩu Trang Y Tế N95 Kháng Khuẩn 4 Lớp", category: "y-te", price: 80000, img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=500&auto=format&fit=crop&q=80" },
+            { id: 15, name: "Máy Tạo Oxy Di Động Trợ Thở Gia Đình", category: "y-te", price: 5500000, img: "https://images.unsplash.com/photo-1631815589968-fdb09a223b1e?w=500&auto=format&fit=crop&q=80" },
+            { id: 16, name: "Cân Điện Tử Sức Khỏe Phân Tích Chỉ Số", category: "y-te", price: 240000, img: "https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?w=500&auto=format&fit=crop&q=80" },
+            { id: 17, name: "Máy Đo Nồng Độ Oxy Trong Máu SpO2", category: "y-te", price: 180000, img: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=500&auto=format&fit=crop&q=80" },
+            { id: 18, name: "Máy Xông Mũi Họng Khí Dung Cho Bé", category: "y-te", price: 590000, img: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=500&auto=format&fit=crop&q=80" },
+            { id: 19, name: "Đèn Hồng Ngoại Trị Liệu Giảm Đau Xương Khớp", category: "y-te", price: 450000, img: "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?w=500&auto=format&fit=crop&q=80" },
+            { id: 20, name: "Hộp Sơ Cứu Y Tế Khẩn Cấp Cho Gia Đình", category: "y-te", price: 150000, img: "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=500&auto=format&fit=crop&q=80" }
+        ];
+
+        let filteredProducts = [...products];
+        let cart = {}; 
+        let currentPage = 1;
+        const itemsPerPage = 6;
+        let submitted = false;
+
+        const cartModal = new Bootstrap.Modal(document.getElementById('cartModal'));
+
+        function formatMoney(num) {
+            return num.toLocaleString('vi-VN') + 'đ';
+        }
+
+        // HIỂN THỊ SẢN PHẨM
+        function renderProducts(page) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = "";
+            
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = filteredProducts.slice(start, end);
+
+            if(pageItems.length === 0) {
+                grid.innerHTML = `<div class="col-12 text-center my-5 py-5 text-muted"><i class="fa-solid fa-box-open d-block fs-1 mb-2"></i>Không tìm thấy sản phẩm nào phù hợp.</div>`;
+                return;
+            }
+
+            pageItems.forEach(prod => {
+                const isNutri = prod.category === 'dinh-duong';
+                const badgeText = isNutri ? 'Dinh Dưỡng' : 'Y Tế';
+                const badgeColor = isNutri ? 'bg-success' : 'bg-info text-dark';
+                const priceClass = isNutri ? 'text-price-nutri' : 'text-price-medi';
+                
+                grid.innerHTML += `
+                    <div class="col">
+                        <div class="card h-100 product-card">
+                            <div class="img-container">
+                                <span class="badge ${badgeColor} badge-category">${badgeText}</span>
+                                <img src="${prod.img}" class="product-img" alt="${prod.name}">
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="product-title">${prod.name}</h5>
+                                <div class="d-flex justify-content-between align-items-center mt-auto pt-3">
+                                    <span class="product-price ${priceClass}">${formatMoney(prod.price)}</span>
+                                    <button class="btn btn-add-cart btn-sm" onclick="addToCart(${prod.id})">
+                                        <i class="fa-solid fa-plus me-1"></i> Thêm giỏ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // HIỂN THỊ CỤM PHÂN TRANG
+        function renderPagination() {
+            const paginationEl = document.getElementById('pagination');
+            paginationEl.innerHTML = "";
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+            if(totalPages <= 1) return;
+
+            for (let i = 1; i <= totalPages; i++) {
+                paginationEl.innerHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i}, event)">${i}</a>
+                    </li>
+                `;
+            }
+        }
+
+        function changePage(page, event) {
+            event.preventDefault();
+            currentPage = page;
+            renderProducts(currentPage);
+            renderPagination();
+            window.scrollTo({top: 250, behavior: 'smooth'});
+        }
+
+        // THÊM SẢN PHẨM VÀO GIỎ HÀNG & BẬT TOAST THÔNG BÁO MỀM
+        function addToCart(id) {
+            cart[id] = (cart[id] || 0) + 1;
+            updateCartCount();
+            
+            // Hiển thị Toast thông báo mượt mà ở góc phải màn hình
+            const toast = document.getElementById('toast-msg');
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        function updateCartCount() {
+            let totalCount = Object.values(cart).reduce((a, b) => a + b, 0);
+            document.getElementById('cart-count').innerText = totalCount;
+        }
+
+        // MỞ POPUP GIỎ HÀNG
+        function openCartModal() {
+            submitted = false;
+            document.getElementById('order-form').reset();
+            document.getElementById('form-inputs-stage').classList.remove('d-none');
+            document.getElementById('payment-stage').classList.add('d-none');
+
+            const listEl = document.getElementById('cart-items-list');
+            listEl.innerHTML = "";
+            
+            let totalPrice = 0;
+            let textDetails = "";
+            let hasItems = false;
+
+            for (let id in cart) {
+                if (cart[id] > 0) {
+                    hasItems = true;
+                    const prod = products.find(p => p.id == id);
+                    const cost = prod.price * cart[id];
+                    totalPrice += cost;
+
+                    textDetails += `- ${prod.name} (SL: ${cart[id]})\n`;
+
+                    listEl.innerHTML += `
+                        <div class="d-flex justify-content-between align-items-center mb-2 small text-dark">
+                            <span style="max-width: 60%;" class="fw-medium">${prod.name}</span>
+                            <span>
+                                <span class="text-muted">x${cart[id]}</span> 
+                                <span class="ms-2 fw-bold text-secondary">${formatMoney(cost)}</span>
+                            </span>
+                        </div>
+                    `;
+                }
+            }
+
+            if(!hasItems) {
+                listEl.innerHTML = `<p class="text-muted text-center my-3 small">Giỏ hàng trống. Quay lại chọn món bạn nhé!</p>`;
+                document.getElementById('cart-total-price').innerText = "0đ";
+                document.getElementById('order-form').querySelector('button[type="submit"]').disabled = true;
+            } else {
+                document.getElementById('cart-total-price').innerText = formatMoney(totalPrice);
+                document.getElementById('order-form').querySelector('button[type="submit"]').disabled = false;
+                
+                textDetails += `==> TỔNG TIỀN: ${formatMoney(totalPrice)}`;
+                document.getElementById('form-product-details').value = textDetails;
+            }
+
+            cartModal.show();
+        }
+
+        // BỘ LỌC TÌM KIẾM THEO TÊN & DANH MỤC KHÔNG TẢI LẠI TRANG
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const keyword = e.target.value.toLowerCase().trim();
+            filteredProducts = products.filter(p => p.name.toLowerCase().includes(keyword));
+            currentPage = 1;
+            renderProducts(currentPage);
+            renderPagination();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                if(filter === 'all') {
+                    filteredProducts = [...products];
+                } else {
+                    filteredProducts = products.filter(p => p.category === filter);
+                }
+                currentPage = 1;
+                renderProducts(currentPage);
+                renderPagination();
+            });
+        });
+
+        // XỬ LÝ SỰ KIỆN SUBMIT CHUYỂN GIAO DIỆN SANG QR CODE
+        document.getElementById('order-form').addEventListener('submit', function() {
+            submitted = true; 
+        });
+
+        function showPaymentStage() {
+            document.getElementById('form-inputs-stage').classList.add('d-none');
+            document.getElementById('payment-stage').classList.remove('d-none');
+            cart = {}; 
+            updateCartCount();
+        }
+
+        // Khởi chạy
+        renderProducts(currentPage);
+        renderPagination();
+    </script>
+</body>
+</html>
